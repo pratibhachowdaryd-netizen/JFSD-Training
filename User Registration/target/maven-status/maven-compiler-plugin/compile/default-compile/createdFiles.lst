@@ -1,0 +1,14 @@
+com\training\userregistration\controller\UserController.class
+com\training\userregistration\dto\RegisterRequest.class
+com\training\userregistration\dto\UpdateUserRequest.class
+com\training\userregistration\config\PasswordConfig.class
+com\training\userregistration\repository\UserRepository.class
+com\training\userregistration\UserRegistrationApplication.class
+com\training\userregistration\dto\UserResponse.class
+com\training\userregistration\model\Status.class
+com\training\userregistration\service\UserService.class
+com\training\userregistration\exception\GlobalExceptionHandler.class
+com\training\userregistration\model\User.class
+com\training\userregistration\config\OpenApiConfig.class
+com\training\userregistration\exception\DuplicateEmailException.class
+com\training\userregistration\exception\ResourceNotFoundException.class
