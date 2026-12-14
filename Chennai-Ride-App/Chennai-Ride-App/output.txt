@@ -1,0 +1,286 @@
+﻿==========================================================================
+               CHENNAI RIDE APP - SELF-CHECK TEST SUITE
+==========================================================================
+PASS [01] Money.of("10.005") rounds HALF_UP to ₹10.01
+PASS [02] Money.of(10).minus(Money.of(20)) throws IllegalArgumentException
+PASS [03] Non-TN plate KA-01-AB-1234 throws IllegalArgumentException
+PASS [04] Bike 1 km, 3 min enforces minimum fare ₹25.00
+PASS [05] Worked Example 1 total is ₹238.88
+PASS [06] Worked Example 2 total is ₹178.00
+PASS [07] Surge (peak + hotspot + 4 open + 2 free) is 1.8
+PASS [08] Surge with 0 free captains at 3 PM is 1.5
+PASS [09] Booking with an active ride throws ActiveRideExistsException
+PASS [10] 4 passengers on an Auto throws InvalidBookingException
+PASS [11] Calling start() while CAPTAIN_ASSIGNED throws InvalidRideStatusException
+PASS [12] Cancelling an IN_PROGRESS ride throws InvalidRideStatusException
+PASS [13] Changing destination twice throws InvalidRideStatusException on second call
+PASS [14] Third wrong OTP cancels ride with OTP_FAILED and fee ₹0
+PASS [15] Customer cancels within 2 min incurs ₹0.00 fee
+PASS [16] Wallet ₹50 vs ₹238.88 throws InsufficientWalletBalanceException & keeps ₹50
+PASS [17] Paying a COMPLETED ride again throws InvalidRideStatusException
+PASS [18] Captain with ₹540 dues is ineligible for a cash ride
+PASS [19] Captain ON_RIDE calling goOffline() throws CaptainBusyException
+PASS [20] Rating a cancelled ride throws InvalidRideStatusException
+PASS [21] SmsNotifier.handles(RIDE_STARTED) is false and CAPTAIN_ASSIGNED is true
+PASS [22] Another customer requesting OTP throws IllegalArgumentException
+PASS [23] Customer.getRideHistory().add(...) throws UnsupportedOperationException
+PASS [24] Two Money.of(20) instances are equal
+PASS [25] EarningsService.isBalanced() is true after rides
+PASS [26] Worked Example 3 exact split (₹115.62, ₹20.00, comm ₹33.90, GST ₹8.48, dues ₹62.38)
+PASS [27] Drop outside Chennai Metro throws OutOfServiceAreaException
+PASS [28] Reusing FIRSTRIDE coupon by same customer throws InvalidBookingException
+PASS [29] Location equality depends on coordinates only
+PASS [30] WhatsAppNotifier plugs into RideService via Notifier interface (OCP)
+PASS [31] UPI outage moves ride to PAYMENT_PENDING and Cash retry completes + balances
+--------------------------------------------------------------------------
+SUMMARY: 31 / 31 checks PASSED
+==========================================================================
+
+==========================================================================
+             CHENNAI RIDE APP - SIMULATED WORKING DAY
+==========================================================================
+Seeded 5 customers and 10 captains at 2026-12-14T08:30
+Pending KYC captain: CAP-2002 (Karthik V, status=KYC_PENDING)
+
+
+--------------------------------------------------------------------------
+1. FARE ESTIMATES: Egmore -> Tambaram at 09:10 AM
+--------------------------------------------------------------------------
+  Bike         | 24.00 km | 52 min | Surge 1.1x | Total ₹185.93 (incl. GST ₹8.85)
+  Auto         | 24.00 km | 66 min | Surge 1.1x | Total ₹409.98 (incl. GST ₹19.52)
+  Cab Economy  | 24.00 km | 45 min | Surge 1.1x | Total ₹523.74 (incl. GST ₹24.94)
+  Cab Premium  | 24.00 km | 45 min | Surge 1.6x | Total ₹1,091.88 (incl. GST ₹51.99)
+
+--------------------------------------------------------------------------
+2. HAPPY PATH: Cab Economy Egmore -> Tambaram (Wallet)
+--------------------------------------------------------------------------
+Offer Log:
+  Skipped CAP-2001 (Murugan K): vehicle type mismatch (Bike)
+  Skipped CAP-2002 (Karthik V): KYC pending
+  Skipped CAP-2003 (Senthil R): vehicle type mismatch (Auto)
+  Skipped CAP-2004 (Kumar P): vehicle type mismatch (Auto)
+  Skipped CAP-2005 (Mani S): vehicle type mismatch (Auto)
+  Skipped CAP-2007 (Prakash N): too far (8.6 km at Guindy)
+  Skipped CAP-2009 (Aravind G): vehicle type mismatch (Cab Premium)
+  Skipped CAP-2010 (Rajesh T): vehicle type mismatch (Cab Premium)
+  Offer accepted by CAP-2008 (Dinesh B)
+Payment: Wallet debited ₹523.74; remaining balance ₹1,476.26
+Timeline:
+  [09:15] REQUESTED         - Ride requested Egmore -> Tambaram (Cab Economy, surge 1.1x)
+  [09:15] CAPTAIN_ASSIGNED  - Captain CAP-2008 (Dinesh B, TN-05-NP-7707) assigned; ETA 09:16
+  [09:16] CAPTAIN_ARRIVED   - Captain CAP-2008 arrived at Egmore
+  [09:17] IN_PROGRESS       - OTP verified; trip started towards Tambaram (ETA 10:02, wait 1 min)
+  [10:02] IN_PROGRESS       - Reached destination Tambaram (total 24.00 km, 45 min)
+  [10:02] COMPLETED         - Paid ₹523.74 via Wallet; ride completed
+Receipt:
+  Base fare                   : ₹50.00
+  Distance (24.00 km)          : ₹335.95
+  Time (45 min)               : ₹67.50
+  Surge (1.1x)                : ₹45.35
+  Trip fare                   : ₹498.80
+  Subtotal                    : ₹498.80
+  GST (5%)                    : ₹24.94
+  TOTAL                       : ₹523.74
+
+--------------------------------------------------------------------------
+3. CAPTAIN REJECTION & ACCEPTANCE: T. Nagar -> Sholinganallur
+--------------------------------------------------------------------------
+Offer Log:
+  Skipped CAP-2001 (Murugan K): vehicle type mismatch (Bike)
+  Skipped CAP-2002 (Karthik V): KYC pending
+  Skipped CAP-2003 (Senthil R): vehicle type mismatch (Auto)
+  Skipped CAP-2004 (Kumar P): vehicle type mismatch (Auto)
+  Skipped CAP-2005 (Mani S): vehicle type mismatch (Auto)
+  Skipped CAP-2008 (Dinesh B): too far (19.5 km at Tambaram)
+  Skipped CAP-2009 (Aravind G): vehicle type mismatch (Cab Premium)
+  Skipped CAP-2010 (Rajesh T): vehicle type mismatch (Cab Premium)
+  Offer rejected by CAP-2006 (Velu M): trip 15.7 km exceeds preferred 10.0 km
+  Offer accepted by CAP-2007 (Prakash N)
+Completed by CAP-2007: UPI payment of ₹396.04 succeeded (Ref: 374535654679)
+
+--------------------------------------------------------------------------
+4. LATE CANCELLATION: Customer cancels 4 min after assignment
+--------------------------------------------------------------------------
+Cancelled RIDE-5003 after 4 min -> Late fee incurred: ₹30.00
+Vikram's outstanding fees: [₹30.00 (CUSTOMER_CHANGED_PLANS from RIDE-5003 owed to CAP-2003)]
+Next ride RIDE-5004 receipt (includes previous cancellation fee):
+  Base fare                   : ₹25.00
+  Distance (1.92 km)          : ₹21.12
+  Time (4 min)               : ₹4.00
+  Trip fare                   : ₹50.12
+  Previous fees               : ₹30.00
+  Subtotal                    : ₹80.12
+  GST (5%)                    : ₹4.01
+  TOTAL                       : ₹84.13
+
+--------------------------------------------------------------------------
+5. CUSTOMER NO-SHOW: Captain waits 5 minutes and cancels
+--------------------------------------------------------------------------
+No-show cancel on RIDE-5005 -> Fee: ₹25.00
+Divya's carried-forward fees: [₹25.00 (CUSTOMER_NO_SHOW from RIDE-5005 owed to CAP-2001)]
+Next ride RIDE-5006 receipt (with carried-forward no-show fee):
+  Base fare                   : ₹80.00
+  Distance (3.94 km)          : ₹78.75
+  Time (6 min)               : ₹12.00
+  Trip fare                   : ₹170.75
+  Previous fees               : ₹25.00
+  Subtotal                    : ₹195.75
+  GST (5%)                    : ₹9.79
+  TOTAL                       : ₹205.54
+
+--------------------------------------------------------------------------
+6. WRONG OTP HANDLING: 2 wrong then valid, and 3 wrong auto-cancel
+--------------------------------------------------------------------------
+  Caught expected OTP failure: Invalid OTP for ride RIDE-5007. Attempts left: 2
+  Caught expected OTP failure: Invalid OTP for ride RIDE-5007. Attempts left: 1
+  Ride RIDE-5007 succeeded on 3rd OTP attempt: ₹157.50
+  Attempt 1: Invalid OTP for ride RIDE-5008. Attempts left: 2
+  Attempt 2: Invalid OTP for ride RIDE-5008. Attempts left: 1
+  Attempt 3: Invalid OTP (3rd wrong attempt). Ride RIDE-5008 automatically cancelled.
+  Ride RIDE-5008 final status: CANCELLED (OTP_FAILED, fee=₹0.00)
+
+--------------------------------------------------------------------------
+7. DESTINATION CHANGE & END EARLY
+--------------------------------------------------------------------------
+Changed-destination ride RIDE-5009 completed at Adyar, total=₹267.41
+Ended-early ride RIDE-5010 stopped at Early Drop near Anna Nagar (8.15 km), Wallet debited ₹280.27; remaining balance ₹919.73
+
+--------------------------------------------------------------------------
+8. UPI BANK OUTAGE, PAYMENT_PENDING & CASH RETRY
+--------------------------------------------------------------------------
+  Initial payment status: FAILED -> UPI bank outage for @okicici (priya@okicici)
+  Ride status is now: PAYMENT_PENDING
+  Blocked new booking as expected: Customer CUS-1002 has an unpaid ride (RIDE-5011) in PAYMENT_PENDING
+  Retry result: SUCCESS -> Cash ₹140.45 collected by captain Prakash N (CAP-2007)
+  Ride status after retry: COMPLETED
+
+--------------------------------------------------------------------------
+9. CASH DUES > ₹500: Captain crosses threshold and is skipped
+--------------------------------------------------------------------------
+  Before cash ride, CAP-2004 (Kumar P) owes ₹485.00
+  After cash ride, CAP-2004 owes ₹508.44 (blockedForCash=true)
+  Next cash ride offer log:
+    Skipped CAP-2001 (Murugan K): vehicle type mismatch (Bike)
+    Skipped CAP-2002 (Karthik V): KYC pending
+    Skipped CAP-2004 (Kumar P): blocked for cash rides (owes ₹508.44)
+    Skipped CAP-2005 (Mani S): too far (19.1 km at Tambaram)
+    Skipped CAP-2006 (Velu M): vehicle type mismatch (Cab Economy)
+    Skipped CAP-2007 (Prakash N): vehicle type mismatch (Cab Economy)
+    Skipped CAP-2008 (Dinesh B): vehicle type mismatch (Cab Economy)
+    Skipped CAP-2009 (Aravind G): vehicle type mismatch (Cab Premium)
+    Skipped CAP-2010 (Rajesh T): vehicle type mismatch (Cab Premium)
+    Offer accepted by CAP-2003 (Senthil R)
+  Ride RIDE-5013 completed by CAP-2003
+
+--------------------------------------------------------------------------
+10. NIGHT RIDE (11:30 PM) WITH FIRSTRIDE COUPON
+--------------------------------------------------------------------------
+Night ride RIDE-5014 receipt:
+  Base fare                   : ₹50.00
+  Distance (5.29 km)          : ₹74.09
+  Time (8 min)               : ₹12.00
+  Night surcharge (20%)       : ₹27.22
+  Trip fare                   : ₹163.31
+  Coupon (FIRSTRIDE )         : -₹50.00
+  Subtotal                    : ₹113.31
+  GST (5%)                    : ₹5.67
+  TOTAL                       : ₹118.98
+
+--------------------------------------------------------------------------
+11. RATINGS, LEADERBOARD & FLAGGED CAPTAINS
+--------------------------------------------------------------------------
+Captain Leaderboard:
+  CAP-2008 Dinesh B       | Avg: 5.00 (1 ratings) | Acceptance: 100%
+  CAP-2010 Rajesh T       | Avg: 5.00 (1 ratings) | Acceptance: 100%
+  CAP-2005 Mani S         | Avg: 4.75 (4 ratings) | Acceptance: 100%
+  CAP-2004 Kumar P        | Avg: 4.60 (5 ratings) | Acceptance: 100%
+  CAP-2009 Aravind G      | Avg: 4.50 (2 ratings) | Acceptance: 100%
+  CAP-2007 Prakash N      | Avg: 4.33 (3 ratings) | Acceptance: 100%
+  CAP-2006 Velu M         | Avg: 4.00 (1 ratings) | Acceptance: 50%
+  CAP-2003 Senthil R      | Avg: 3.57 (7 ratings) | Acceptance: 100%
+  CAP-2001 Murugan K      | Avg: 0.00 (0 ratings) | Acceptance: 100%
+  CAP-2002 Karthik V      | Avg: 0.00 (0 ratings) | Acceptance: 0%
+Flagged Captains (< 4.0 with >= 5 ratings):
+  FLAGGED: CAP-2003 (Senthil R) - Avg 3.57 over 7 ratings
+
+--------------------------------------------------------------------------
+12. END-OF-DAY EARNINGS REPORT
+--------------------------------------------------------------------------
+=== END OF DAY EARNINGS REPORT ===
+  CAP-2008 Dinesh B         | Rides:  1 | RideEarn:    ₹399.04 | FeeEarn:    ₹0.00 | Comm:    ₹99.76 | Cash:      ₹0.00 | Digital:    ₹523.74 | Dues+:     ₹0.00
+  CAP-2007 Prakash N        | Rides:  3 | RideEarn:    ₹612.49 | FeeEarn:    ₹0.00 | Comm:   ₹153.13 | Cash:    ₹140.45 | Digital:    ₹663.45 | Dues+:    ₹33.44
+  CAP-2003 Senthil R        | Rides:  2 | RideEarn:     ₹85.21 | FeeEarn:   ₹24.00 | Comm:    ₹27.30 | Cash:    ₹143.34 | Digital:      ₹0.00 | Dues+:    ₹58.13
+  CAP-2010 Rajesh T         | Rides:  1 | RideEarn:    ₹136.60 | FeeEarn:    ₹0.00 | Comm:    ₹34.15 | Cash:      ₹0.00 | Digital:    ₹205.54 | Dues+:     ₹0.00
+  CAP-2001 Murugan K        | Rides:  0 | RideEarn:      ₹0.00 | FeeEarn:   ₹20.00 | Comm:     ₹5.00 | Cash:      ₹0.00 | Digital:      ₹0.00 | Dues+:     ₹0.00
+  CAP-2009 Aravind G        | Rides:  2 | RideEarn:    ₹333.54 | FeeEarn:    ₹0.00 | Comm:    ₹83.38 | Cash:      ₹0.00 | Digital:    ₹437.77 | Dues+:     ₹0.00
+  CAP-2004 Kumar P          | Rides:  1 | RideEarn:     ₹74.98 | FeeEarn:    ₹0.00 | Comm:    ₹18.75 | Cash:     ₹98.42 | Digital:      ₹0.00 | Dues+:    ₹23.44
+  CAP-2006 Velu M           | Rides:  1 | RideEarn:     ₹90.65 | FeeEarn:    ₹0.00 | Comm:    ₹22.66 | Cash:      ₹0.00 | Digital:    ₹118.98 | Dues+:     ₹0.00
+--- Captain Current Dues Balances ---
+  CAP-2001 Murugan K        | Vehicle: Bike         | Dues Owed: ₹0.00
+  CAP-2002 Karthik V        | Vehicle: Bike         | Dues Owed: ₹0.00
+  CAP-2003 Senthil R        | Vehicle: Auto         | Dues Owed: ₹58.13
+  CAP-2004 Kumar P          | Vehicle: Auto         | Dues Owed: ₹508.44 [BLOCKED FOR CASH]
+  CAP-2005 Mani S           | Vehicle: Auto         | Dues Owed: ₹540.00 [BLOCKED FOR CASH]
+  CAP-2006 Velu M           | Vehicle: Cab Economy  | Dues Owed: ₹0.00
+  CAP-2007 Prakash N        | Vehicle: Cab Economy  | Dues Owed: ₹33.44
+  CAP-2008 Dinesh B         | Vehicle: Cab Economy  | Dues Owed: ₹0.00
+  CAP-2009 Aravind G        | Vehicle: Cab Premium  | Dues Owed: ₹0.00
+  CAP-2010 Rajesh T         | Vehicle: Cab Premium  | Dues Owed: ₹0.00
+--- Platform Totals ---
+  Total Paid by Customers   : ₹2,331.69
+  Total Captain Earnings    : ₹1,776.51
+  Total Platform Commission : ₹444.13
+  Total GST (5%)            : ₹111.05
+  Cash Collected            : ₹382.21
+  Digital Collected         : ₹1,949.48
+  Books balanced            : YES
+
+Sample Notification Log for Priya Sundaram (CUS-1002):
+  [10:15][PUSH    ] -> CUS-1002 (Priya Sundaram) [RIDE_REQUESTED]: Ride RIDE-5002 requested from T. Nagar to Sholinganallur (est. ₹396.04)
+  [10:15][PUSH    ] -> CUS-1002 (Priya Sundaram) [CAPTAIN_ASSIGNED]: Captain Prakash N (Cab Economy (Silver Hyundai Aura, TN-11-LM-6606) [AC, Luggage: 2 bags]) assigned for RIDE-5002. ETA 10:29
+  [10:15][SMS     ] -> CUS-1002 (Priya Sundaram) [CAPTAIN_ASSIGNED]: Captain Prakash N (Cab Economy (Silver Hyundai Aura, TN-11-LM-6606) [AC, Luggage: 2 bags]) assigned for RIDE-5002. ETA 10:29
+  [10:29][PUSH    ] -> CUS-1002 (Priya Sundaram) [CAPTAIN_ARRIVED]: Captain Prakash N has arrived at T. Nagar
+  [10:30][PUSH    ] -> CUS-1002 (Priya Sundaram) [RIDE_STARTED]: Ride RIDE-5002 started towards Sholinganallur
+  [11:19][PUSH    ] -> CUS-1002 (Priya Sundaram) [PAYMENT_SUCCESS]: UPI payment of ₹396.04 succeeded (Ref: 374535654679)
+  [11:19][SMS     ] -> CUS-1002 (Priya Sundaram) [PAYMENT_SUCCESS]: UPI payment of ₹396.04 succeeded (Ref: 374535654679)
+  [11:19][PUSH    ] -> CUS-1002 (Priya Sundaram) [RIDE_COMPLETED]: Ride RIDE-5002 completed. Total paid: ₹396.04
+  [11:19][SMS     ] -> CUS-1002 (Priya Sundaram) [RIDE_COMPLETED]: Ride RIDE-5002 completed. Total paid: ₹396.04
+  [13:15][PUSH    ] -> CUS-1002 (Priya Sundaram) [RIDE_REQUESTED]: Ride RIDE-5009 requested from Sholinganallur to Egmore (est. ₹386.09)
+  [13:15][PUSH    ] -> CUS-1002 (Priya Sundaram) [CAPTAIN_ASSIGNED]: Captain Prakash N (Cab Economy (Silver Hyundai Aura, TN-11-LM-6606) [AC, Luggage: 2 bags]) assigned for RIDE-5009. ETA 13:16
+  [13:15][SMS     ] -> CUS-1002 (Priya Sundaram) [CAPTAIN_ASSIGNED]: Captain Prakash N (Cab Economy (Silver Hyundai Aura, TN-11-LM-6606) [AC, Luggage: 2 bags]) assigned for RIDE-5009. ETA 13:16
+  [13:16][PUSH    ] -> CUS-1002 (Priya Sundaram) [CAPTAIN_ARRIVED]: Captain Prakash N has arrived at Sholinganallur
+  [13:17][PUSH    ] -> CUS-1002 (Priya Sundaram) [RIDE_STARTED]: Ride RIDE-5009 started towards Egmore
+  [13:27][PUSH    ] -> CUS-1002 (Priya Sundaram) [DESTINATION_CHANGED]: Destination for RIDE-5009 updated to Adyar
+  [13:45][PUSH    ] -> CUS-1002 (Priya Sundaram) [PAYMENT_SUCCESS]: UPI payment of ₹267.41 succeeded (Ref: 748730775626)
+  [13:45][SMS     ] -> CUS-1002 (Priya Sundaram) [PAYMENT_SUCCESS]: UPI payment of ₹267.41 succeeded (Ref: 748730775626)
+  [13:45][PUSH    ] -> CUS-1002 (Priya Sundaram) [RIDE_COMPLETED]: Ride RIDE-5009 completed. Total paid: ₹267.41
+  [13:45][SMS     ] -> CUS-1002 (Priya Sundaram) [RIDE_COMPLETED]: Ride RIDE-5009 completed. Total paid: ₹267.41
+  [14:19][PUSH    ] -> CUS-1002 (Priya Sundaram) [RIDE_REQUESTED]: Ride RIDE-5011 requested from Adyar to T. Nagar (est. ₹140.45)
+  [14:19][PUSH    ] -> CUS-1002 (Priya Sundaram) [CAPTAIN_ASSIGNED]: Captain Prakash N (Cab Economy (Silver Hyundai Aura, TN-11-LM-6606) [AC, Luggage: 2 bags]) assigned for RIDE-5011. ETA 14:20
+  [14:19][SMS     ] -> CUS-1002 (Priya Sundaram) [CAPTAIN_ASSIGNED]: Captain Prakash N (Cab Economy (Silver Hyundai Aura, TN-11-LM-6606) [AC, Luggage: 2 bags]) assigned for RIDE-5011. ETA 14:20
+  [14:20][PUSH    ] -> CUS-1002 (Priya Sundaram) [CAPTAIN_ARRIVED]: Captain Prakash N has arrived at Adyar
+  [14:21][PUSH    ] -> CUS-1002 (Priya Sundaram) [RIDE_STARTED]: Ride RIDE-5011 started towards T. Nagar
+  [14:29][PUSH    ] -> CUS-1002 (Priya Sundaram) [PAYMENT_FAILED]: Payment failed for RIDE-5011: UPI bank outage for @okicici (priya@okicici)
+  [14:29][SMS     ] -> CUS-1002 (Priya Sundaram) [PAYMENT_FAILED]: Payment failed for RIDE-5011: UPI bank outage for @okicici (priya@okicici)
+  [14:31][PUSH    ] -> CUS-1002 (Priya Sundaram) [PAYMENT_SUCCESS]: Cash ₹140.45 collected by captain Prakash N (CAP-2007)
+  [14:31][SMS     ] -> CUS-1002 (Priya Sundaram) [PAYMENT_SUCCESS]: Cash ₹140.45 collected by captain Prakash N (CAP-2007)
+  [14:31][PUSH    ] -> CUS-1002 (Priya Sundaram) [RIDE_COMPLETED]: Ride RIDE-5011 completed. Total paid: ₹140.45
+  [14:31][SMS     ] -> CUS-1002 (Priya Sundaram) [RIDE_COMPLETED]: Ride RIDE-5011 completed. Total paid: ₹140.45
+  [14:46][PUSH    ] -> CUS-1002 (Priya Sundaram) [RIDE_REQUESTED]: Ride RIDE-5012 requested from T. Nagar to Koyambedu (est. ₹98.42)
+  [14:46][PUSH    ] -> CUS-1002 (Priya Sundaram) [CAPTAIN_ASSIGNED]: Captain Kumar P (Auto (Yellow Piaggio Ape, TN-02-GH-4404)) assigned for RIDE-5012. ETA 14:47
+  [14:46][SMS     ] -> CUS-1002 (Priya Sundaram) [CAPTAIN_ASSIGNED]: Captain Kumar P (Auto (Yellow Piaggio Ape, TN-02-GH-4404)) assigned for RIDE-5012. ETA 14:47
+  [14:47][PUSH    ] -> CUS-1002 (Priya Sundaram) [CAPTAIN_ARRIVED]: Captain Kumar P has arrived at T. Nagar
+  [14:48][PUSH    ] -> CUS-1002 (Priya Sundaram) [RIDE_STARTED]: Ride RIDE-5012 started towards Koyambedu
+  [14:59][PUSH    ] -> CUS-1002 (Priya Sundaram) [PAYMENT_SUCCESS]: Cash ₹98.42 collected by captain Kumar P (CAP-2004)
+  [14:59][SMS     ] -> CUS-1002 (Priya Sundaram) [PAYMENT_SUCCESS]: Cash ₹98.42 collected by captain Kumar P (CAP-2004)
+  [14:59][PUSH    ] -> CUS-1002 (Priya Sundaram) [RIDE_COMPLETED]: Ride RIDE-5012 completed. Total paid: ₹98.42
+  [14:59][SMS     ] -> CUS-1002 (Priya Sundaram) [RIDE_COMPLETED]: Ride RIDE-5012 completed. Total paid: ₹98.42
+  [15:04][PUSH    ] -> CUS-1002 (Priya Sundaram) [RIDE_REQUESTED]: Ride RIDE-5013 requested from Koyambedu to Anna Nagar (est. ₹59.21)
+  [15:04][PUSH    ] -> CUS-1002 (Priya Sundaram) [CAPTAIN_ASSIGNED]: Captain Senthil R (Auto (Yellow Bajaj RE, TN-01-EF-3303)) assigned for RIDE-5013. ETA 15:19
+  [15:04][SMS     ] -> CUS-1002 (Priya Sundaram) [CAPTAIN_ASSIGNED]: Captain Senthil R (Auto (Yellow Bajaj RE, TN-01-EF-3303)) assigned for RIDE-5013. ETA 15:19
+  [15:19][PUSH    ] -> CUS-1002 (Priya Sundaram) [CAPTAIN_ARRIVED]: Captain Senthil R has arrived at Koyambedu
+  [15:20][PUSH    ] -> CUS-1002 (Priya Sundaram) [RIDE_STARTED]: Ride RIDE-5013 started towards Anna Nagar
+  [15:25][PUSH    ] -> CUS-1002 (Priya Sundaram) [PAYMENT_SUCCESS]: Cash ₹59.21 collected by captain Senthil R (CAP-2003)
+  [15:25][SMS     ] -> CUS-1002 (Priya Sundaram) [PAYMENT_SUCCESS]: Cash ₹59.21 collected by captain Senthil R (CAP-2003)
+  [15:25][PUSH    ] -> CUS-1002 (Priya Sundaram) [RIDE_COMPLETED]: Ride RIDE-5013 completed. Total paid: ₹59.21
+  [15:25][SMS     ] -> CUS-1002 (Priya Sundaram) [RIDE_COMPLETED]: Ride RIDE-5013 completed. Total paid: ₹59.21
